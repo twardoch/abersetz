@@ -63,13 +63,8 @@ def private_path(name: str) -> bool:
             ".netrc",
             ".pypirc",
         }
-        or path.name.endswith(
-            ("-llms.txt", ".db-wal", ".db-shm", ".sqlite-wal", ".sqlite-shm")
-        )
-        or (
-            path.name.startswith(".env")
-            and path.name not in {".env.example", ".env.sample"}
-        )
+        or path.name.endswith(("-llms.txt", ".db-wal", ".db-shm", ".sqlite-wal", ".sqlite-shm"))
+        or (path.name.startswith(".env") and path.name not in {".env.example", ".env.sample"})
     )
 
 
@@ -80,9 +75,7 @@ def check_artifact(path: Path, version: str) -> None:
         with zipfile.ZipFile(path) as archive:
             names = archive.namelist()
             files = {m.filename for m in archive.infolist() if not m.is_dir()}
-            metadata = [
-                (n, archive.read(n)) for n in names if n.endswith(".dist-info/METADATA")
-            ]
+            metadata = [(n, archive.read(n)) for n in names if n.endswith(".dist-info/METADATA")]
     else:
         with tarfile.open(path) as archive:
             names = archive.getnames()
@@ -99,27 +92,18 @@ def check_artifact(path: Path, version: str) -> None:
                 ):
                     cargo = tomllib.loads(archive.extractfile(member).read().decode())
                     if cargo["package"]["version"] != version:
-                        raise ValueError(
-                            f"Cargo version does not equal {version}: {path.name}"
-                        )
+                        raise ValueError(f"Cargo version does not equal {version}: {path.name}")
     forbidden = [
-        n
-        for n in names
-        if private_path(n) or ".." in PurePosixPath(n).parts or n.startswith("/")
+        n for n in names if private_path(n) or ".." in PurePosixPath(n).parts or n.startswith("/")
     ]
     if forbidden:
         raise ValueError(f"Private/unsafe archive members: {forbidden}")
     if path.suffix != ".crate" and not path.name.startswith("site-"):
-        if (
-            len(metadata) != 1
-            or BytesParser().parsebytes(metadata[0][1]).get("Version") != version
-        ):
+        if len(metadata) != 1 or BytesParser().parsebytes(metadata[0][1]).get("Version") != version:
             raise ValueError(f"Artifact version does not equal {version}: {path.name}")
         metadata_name, content = metadata[0]
         headers = BytesParser().parsebytes(content)
-        metadata_version = tuple(
-            map(int, headers.get("Metadata-Version", "0").split("."))
-        )
+        metadata_version = tuple(map(int, headers.get("Metadata-Version", "0").split(".")))
         if metadata_version >= (2, 4):
             base = PurePosixPath(metadata_name).parent
             if path.suffix == ".whl":
@@ -143,8 +127,7 @@ def record_artifacts(directory: Path, version: str, commit: str) -> list[Path]:
     paths = sorted(
         p
         for p in directory.iterdir()
-        if p.is_file()
-        and (p.suffix in {".whl", ".crate"} or p.name.endswith(".tar.gz"))
+        if p.is_file() and (p.suffix in {".whl", ".crate"} or p.name.endswith(".tar.gz"))
     )
     if not paths:
         raise ValueError("Build produced no artifacts")

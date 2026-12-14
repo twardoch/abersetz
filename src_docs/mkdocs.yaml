@@ -4,17 +4,14 @@
 # Serve: mkdocs serve --config-file src_docs/mkdocs.yaml
 # Output lands in src_docs/site/ (not committed; see .gitignore).
 # Copy to docs/ for GitHub Pages: mkdocs build --config-file src_docs/mkdocs.yaml --site-dir ../docs
-
 site_name: abersetz
 site_description: "Translate entire directory trees using multiple AI and classic translation engines."
 site_url: "https://twardoch.github.io/abersetz/"
 repo_url: "https://github.com/twardoch/abersetz"
 repo_name: "twardoch/abersetz"
 edit_uri: "edit/main/src_docs/md/"
-
 docs_dir: md
 site_dir: site
-
 theme:
   name: material
   palette:
@@ -38,7 +35,6 @@ theme:
     - search.highlight
     - content.code.copy
     - content.code.annotate
-
 plugins:
   - search
   - mkdocstrings:
@@ -50,7 +46,6 @@ plugins:
             show_source: true
             show_root_heading: true
             show_if_no_docstring: false
-
 markdown_extensions:
   - admonition
   - pymdownx.details
@@ -64,7 +59,6 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
-
 nav:
   - Home: index.md
   - Installation: installation.md

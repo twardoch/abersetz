@@ -1,45 +1,51 @@
 ---
 this_file: DEPENDENCIES.md
 ---
+
 # Dependencies
 
 ## Production Dependencies
 
 ### Translation Engines
+
 - **translators** (>=5.9): Access to free translation APIs (Google, Bing, Baidu, etc.) through a single interface. Required for free translation support.
 - **deep-translator** (>=1.11): Alternative translation library with additional providers including DeepL. Offers fallback options and file translation tools.
 - **httpx** (>=0.25): Modern HTTP client with sync/async support. Replaces heavy SDKs with a lightweight implementation, cutting import time by 7.6 seconds.
 
 ### CLI and User Interface
+
 - **fire** (>=0.5): Google's Python Fire library for automatic CLI generation. Minimal code, automatic help, intuitive commands.
 - **rich** (>=13.9): Terminal formatting and progress indicators. Clean console output with tables, progress bars, and colors.
 - **langcodes** (>=3.4): Language metadata based on CLDR. Powers `abersetz lang` without custom tables.
 - **language-data** (>=1.4): Supplemental CLDR dataset required by `langcodes` for language names.
 
 ### Core Utilities
+
 - **loguru** (>=0.7): Simple, structured logging with rotation and colored output.
 - **platformdirs** (>=4.3): Cross-platform user directories. Ensures config files go in the right place.
 - **tomli-w** (>=1.0): TOML serializer. Saves configuration data in `config.toml` without custom code.
-- **tomli** (>=2.0, Python <3.11 only): Backport of the standard library TOML parser. Keeps config loading consistent across Python versions.
+- **tomli** (>=2.0, Python \<3.11 only): Backport of the standard library TOML parser. Keeps config loading consistent across Python versions.
 - **semantic-text-splitter** (>=0.7): Smart text chunking that respects semantic boundaries. Helps preserve context during translation.
 - **tenacity** (>=8.4): Retry logic with exponential backoff. Handles API failures and rate limits.
 - **pydantic** (>=2.0): Data validation for the job-JSON format (`Job`/`JobEntry`). Parses and validates job files at the I/O boundary so the rest of the code works with typed objects.
 
 ### Optional Local Engines
+
 - **mlx-lm**: Enables local MLX inference for Hy-MT2, TranslateGemma and SalamandraTA (`ml/...`); `mlx_lm.sample_utils` supplies the Hy-MT2 top-p/top-k/repetition-penalty sampler. Optional dependency, conditional for macOS only.
 - **llama-cpp-python**: Enables local GGUF inference for Hy-MT2, TranslateGemma, SalamandraTA and MADLAD-400 (`gg/...`). MADLAD (T5) uses the package's low-level `llama_encode`/`llama_decode` bindings because the high-level chat API only supports decoder-only models. Optional dependency.
 - **lmstudio**: Official LMStudio Python SDK. Enables local inference using LMStudio models via the `lms` / `lmstudio` engine.
 - **huggingface-hub**: Enables automatic downloading and resolution of local models from Hugging Face.
 
-
 ## Development Dependencies
 
 ### Testing
+
 - **pytest** (>=8.3): Testing framework with fixtures and plugins.
 - **pytest-cov** (>=6.0): Coverage reporting for pytest.
 - **pytest-asyncio** (>=1.3.0): Pytest plugin for testing async code.
 
 ### Code Quality
+
 - **ruff** (>=0.9): Fast linter and formatter. Replaces black, flake8, isort, and others.
 - **mypy** (>=1.10): Static type checker. Catches type errors before runtime.
 
@@ -47,15 +53,15 @@ this_file: DEPENDENCIES.md
 
 1. **Multiple Translation Backends**: `translators` and `deep-translator` offer redundancy and access to different providers. Users can pick based on availability, quality, or cost.
 
-2. **LLM Support**: The httpx-based client avoids heavy SDKs. Keeps LLM translation fast and lean.
+1. **LLM Support**: The httpx-based client avoids heavy SDKs. Keeps LLM translation fast and lean.
 
-3. **Developer Experience**: `fire` and `rich` make CLIs easy to build and debug. `loguru` simplifies logging setup.
+1. **Developer Experience**: `fire` and `rich` make CLIs easy to build and debug. `loguru` simplifies logging setup.
 
-4. **Reliability**: `tenacity` handles network issues. `semantic-text-splitter` keeps translation context intact.
+1. **Reliability**: `tenacity` handles network issues. `semantic-text-splitter` keeps translation context intact.
 
-5. **Cross-Platform**: `platformdirs` makes sure configs work everywhere—Windows, macOS, Linux.
+1. **Cross-Platform**: `platformdirs` makes sure configs work everywhere—Windows, macOS, Linux.
 
-6. **Code Quality**: Testing (91% coverage) and linting tools keep the codebase clean.
+1. **Code Quality**: Testing (91% coverage) and linting tools keep the codebase clean.
 
 ## Verification Log
 

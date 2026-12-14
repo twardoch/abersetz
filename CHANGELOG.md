@@ -1,6 +1,7 @@
 ---
 this_file: CHANGELOG.md
 ---
+
 # Changelog
 
 All notable changes to abersetz will be documented in this file.
@@ -11,8 +12,8 @@ Minor release: one new public API and deprecations, no removals. The version com
 from the Git tag (`./publish.sh --bump minor`); no file records it.
 
 ### Added — stable engine API
-- `abersetz.engine_api.create_engine(selector, *, config=None, client=None,
-  max_attempts=None, **overrides)`: the supported surface for library callers that
+
+- `abersetz.engine_api.create_engine(selector, *, config=None, client=None, max_attempts=None, **overrides)`: the supported surface for library callers that
   drive one engine directly. Also exported lazily as `abersetz.create_engine`,
   `EngineRequest`, `EngineResult` and `EngineError`. `config` defaults to
   `load_config()`. `max_attempts` is accepted only for `ll` engines; other engines
@@ -28,6 +29,7 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
   so code that bypassed the old decorator keeps working. Removed in 2.0.
 
 ### Deprecated — translation memories moved to vexy-localizzy
+
 - `TranslatorOptions.tm*`, the CLI `--tm*` flags, and `abersetz.retrieval.with_memory`
   and `exact_translation` emit `DeprecationWarning` ("translation memories moved to
   vexy-localizzy; abersetz keeps examples/voc as engine hints"). The CLI also logs
@@ -38,16 +40,19 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
   translation without TM options stays warning-free.
 
 ### Fixed
+
 - `resolve_and_download_model` raises `EngineError` for an absolute path that does
   not exist instead of treating it as a Hugging Face repo id.
 
 ### Downstream note
+
 - vexy-localizzy should replace its `_SingleAttemptEngine` subclass with
   `LlmEngine(..., max_attempts=1)`, pin `abersetz>=1.1,<2` and bump its
   `TRANSPORT_ID`. That ID is part of the translation cache key, so the bump
   invalidates fl10n's existing `.fl10n/translation-cache.sqlite` entries by design.
 
 ### Tests
+
 - New `tests/test_engine_api.py` (single attempt, default three attempts, invalid
   values, legacy alias, `ll::` profile resolution with an injected client, non-`ll`
   rejection, lazy exports) and `tests/test_tm_deprecation.py` (warning text and
@@ -56,6 +61,7 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
 ## [Unreleased]
 
 ### Added — Hy-MT2, TranslateGemma, SalamandraTA and MADLAD-400 support (issues 201, 202)
+
 - `providers/hymt2.py`: official Hy-MT2 English instruction (default and
   terminology variants), the 38-row language table, and Tencent's recommended
   sampling blocks (dense 1.8B/7B vs. 30B-A3B MoE). All four engines that can
@@ -90,6 +96,7 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
   penalty); GGUF Hy-MT2 passes `top_p`/`top_k`/`repeat_penalty`.
 
 ### Changed
+
 - Hy-MT2 prompts switched from the Chinese to the official English template;
   the legacy `build_mthy_prompt` / `_resolve_mthy_language` helpers in
   `providers/mlx.py` were removed (use `providers.hymt2`).
@@ -104,15 +111,18 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
   configured so each model family can apply its own defaults.
 
 ### Fixed
+
 - `openai_lite`: HTTP 4xx responses other than 429 are no longer retried three times and then hidden behind a `RetryError`; `ApiError` carries the server's message (e.g. TokenHub's `INSUFFICIENT_BALANCE`).
 
 ### Tested
+
 - New suites: `test_hymt2.py`, `test_local_engines.py`, `test_llm_families.py`,
   `test_translategemma.py`, `test_madlad_salamandra.py`; full suite green.
 - Live checks: `ll::openrouter:tencent/hy-mt2-7b` and `-1.8b` (en→pl/de),
   `gg::madlad-10b` and `gg::salamandra-7b` against the local GGUF files.
 
 ### Fixed — test suite runs offline and deterministically
+
 - `tests/conftest.py`: added a session-scoped autouse `_prefect_test_harness`
   fixture wrapping the suite in `prefect.testing.utilities.prefect_test_harness`.
   Previously, executing the Prefect `@flow` in
@@ -131,6 +141,7 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
   `ABERSETZ_INTEGRATION_TESTS=true`), 0 failures.
 
 ### Added — Wave 1 modernisation
+
 - Created `src_docs/` MaterialX documentation tree with `mkdocs.yaml` (MkDocs
   Material config) and `src_docs/md/` Markdown sources:
   `index.md`, `installation.md`, `engines.md` (new "Choosing an engine"
@@ -145,11 +156,13 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
   artifacts currently tracked; flagged for future `git rm --cached` cleanup).
 
 ### Changed
+
 - CI (`push.yml` test matrix) now pins to Python 3.12 only (was 3.10/3.11/3.12).
   Keeps the matrix lean; `pyproject.toml` still allows Python ≥ 3.10 for
   package installs.
 
 ### Improved — docstrings and inline comments
+
 - `TranslatorsEngine`: added docstring documenting cost (free), unofficial rate
   limits (~50–100 req/min), retry strategy, and privacy posture.
 - `DeepTranslatorEngine`: added docstring with per-provider cost and rate-limit
@@ -165,6 +178,7 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
   automatic daemon start-up behaviour.
 
 ### Added — Engine selector overhaul (issue 111)
+
 - New selector grammar `engine[/subvariant]::provider` with six 2-letter engine codes (`tr`, `dt`, `lm`, `ll`, `ml`, `gg`) in `src/abersetz/selector.py`; legacy `engine/provider` form still parses. Includes `parse_selector`, `slugify_selector`, and `Selector`.
 - New `src/abersetz/job.py`: Pydantic `Job`/`JobEntry` job-JSON format (selector + langs + chunk sizes + params + output suffix), `load_job`, `job_to_dict`.
 - New `src/abersetz/listing.py`: `build_catalog` powering the unified `abersetz ls` command (merges old `engines` + `discover`). Fast for engine/provider listing; enumerates models (provider APIs / local disk scan) only when the prefix narrows to a model-bearing engine; caches slow results under the config dir with `--force` override; `--job` emits a job skeleton.
@@ -175,9 +189,11 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
 - Added `pydantic>=2.0` as an explicit dependency.
 
 ### Fixed
+
 - `tests/conftest.py` no longer hard-fails when the installed `twat_cache` build is broken; the `twat_cache` caching test skips gracefully when caching is unavailable.
 
 ### Added
+
 - Added unified CLI entrypoint routing in `pyproject.toml` pointing `abersetz` to `abersetz.__main__:main` so that both `uvx abersetz` and `python -m abersetz` execute the same entry point.
 - Added return type annotations and descriptive docstrings to all Fire CLI subcommands (`config`, `config show`, `config path`, `lang`) to enable clean `--help` synopses.
 - Added `n_threads` option (CPU threads limit) parameter support to `AbersetzCLI.tr`, `TranslatorOptions`, `create_engine`, and `LocalGgufEngine` for local GGUF CPU threads tuning.
@@ -203,8 +219,8 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
 - Added uppercase option aliases for `tr` (`Overwrite`, `Temperature`, `Vocabulary`) and `validate` (`Selectors`, `Text`) to avoid single-letter option collisions under python-fire (letting `-O`, `-T`, `-V`, and `-S` map cleanly alongside lowercase parameters).
 - Updated `__main__.py` to use `cli_fast` to speed up module-level version and help lookups.
 
-
 ### Changed
+
 - Removed the `my_memory` translation provider from the `deep-translator` providers list (both engine catalog and provider classes) due to its highly restrictive 500-character text limit that fails typical benchmark translations.
 - Rejected the discontinued `tencent/Hunyuan-MT-7B` SiliconFlow model in `engines.py` and raised a configuration update suggestion asking users to migrate to `Qwen/Qwen2.5-7B-Instruct`.
 - Removed `tencent-Hunyuan-MT-7B` (`hysf`/`hy` engine family) support as it was discontinued by SiliconFlow.
@@ -223,6 +239,7 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
 - Updated user `config.toml` to align deep-translator and translators provider lists with current codebase catalog (removing obsolete `my_memory` from deep-translator, and ensuring `libre` and `linguee` are correctly configured).
 
 ### Fixed
+
 - Fixed `abersetz discover` LM Studio handling to use grouped `lms ls --json` model records when the CLI is available, while preserving filesystem scanning fallback when LM Studio is absent.
 - Fixed duplicate client configuration conflict in `LmstudioEngine` by catching and handling the ValueError from `configure_default_client` gracefully.
 - Fixed a cache key serialization error in `pipeline.py` by safely extracting string model names instead of passing full loaded model weight objects (which exceeded SQLite capacity and caused indexing errors).
@@ -241,35 +258,40 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
 - Fixed `test_cli_setup_forwards_flags` to support `include_community` keyword argument.
 - Silenced useless expression warning B018 in `tests/test_package.py`, and refactored try-except-pass block in `src/abersetz/config.py` using `contextlib.suppress`.
 
-
 ## [1.0.19] - 2025-09-21
 
 ### Highlights
+
 - Short engine selectors are the default across the CLI, configuration, and engine catalog while keeping legacy aliases working transparently.
 - New `abersetz validate` command reuses the engine pipeline to smoke-test configured selectors and slots into the setup wizard’s post-install checks.
 - Refreshed docs, richer examples, and a 98% coverage regression suite backed by clean mypy and bandit runs.
 
 ### Added
+
 - Introduced `src/abersetz/validation.py` and the `abersetz validate` CLI command for quick engine verification with rich table output.
 - Extended the setup wizard to persist validation results, surface pricing hints, and auto-map discovered API keys to their short selectors.
 - Added validation/reporting utilities such as `examples/validate_report.sh` and `translation_report.json` to demonstrate end-to-end health checks.
 - Delivered new regression suites covering engine catalog discovery, setup wizard flows, validation pipelines, CLI Fire entrypoints, and advanced examples.
 
 ### Changed
+
 - Normalised selector handling to prefer `tr/*`, `dt/*`, `ll/*`, and `hy` forms with automatic migration of legacy `translators/*` and `deep-translator/*` values.
 - Updated `_build_options_from_cli` to accept `Path` objects, enforce target-language requirements, and hydrate JSON `prolog`/`voc` inputs consistently.
 - Refined engine catalog rendering, configuration helpers, and setup wizard messaging to highlight credential needs and community/paid tiers.
 
 ### Fixed
+
 - Resolved pipeline chunk-size fallbacks so engines supply sizes when configuration defaults collapse to zero, covering both plain text and HTML flows.
 - Hardened setup wizard endpoint probing and validation logging to survive missing keys and transient HTTP failures.
 - Eliminated the final mypy diagnostics by tightening optional typing around CLI outputs and external provider dumps.
 
 ### Documentation
+
 - Refreshed `README.md`, reference docs, and example notebooks to describe short selectors, validation usage, and setup wizard improvements.
 - Updated agent notebooks (`CLAUDE.md`, `GEMINI.md`, `LLXPRT.md`, `QWEN.md`) and examples to reflect the new validation workflow and selector syntax.
 
 ### Testing & Quality
+
 - Test suite: `python -m pytest -xvs` reports 180 passed / 8 skipped with 98% coverage.
 - Static analysis: `uvx mypy .` is clean (annotation-unchecked warning only); `uvx bandit -r .` reports Low-severity issues confined to intentional test `assert`s and backup fallbacks.
 - Routine cleanup removes transient caches (`.pytest_cache`, `.mypy_cache`, `.ruff_cache`, `.benchmarks`, `.coverage`) after every verification sweep.
@@ -277,6 +299,7 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
 ## [0.1.0] - 2025-01-20
 
 ### Added
+
 - Initial release of abersetz - minimalist file translator
 - Core translation pipeline with locate → chunk → translate → merge workflow
 - Support for multiple translation engines:
@@ -295,6 +318,7 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
 - Example files demonstrating usage
 
 ### Fixed
+
 - Fixed pyproject.toml configuration for modern uv/hatch compatibility
 - Updated dependency group configuration to use standard [dependency-groups]
 - Fixed type annotations to use modern Python union syntax (|)
@@ -302,6 +326,7 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
 ## [0.1.1] - 2025-01-21
 
 ### Changed
+
 - Renamed CLI main command from `translate` to `tr` for brevity
 - Added `abtr` console script as direct shorthand for `abersetz tr`
 - Improved CLI help output by instantiating the Fire class correctly
@@ -309,20 +334,24 @@ from the Git tag (`./publish.sh --bump minor`); no file records it.
 - Simplified CLI output to just show destination files
 
 ### Added
+
 - Version command (`abersetz version`) to display tool version
 - Language code validation with silent handling of non-standard codes
 
 ### Fixed
+
 - Fixed Fire CLI to properly expose available commands in help output
 - Updated test suite to match renamed CLI command
 - Fixed deep-translator retry test by properly mocking the provider
 
 ### Improved
+
 - Better error handling for malformed config files with automatic backup
 - Added retry mechanisms with tenacity for all translation engines
 - Created comprehensive integration tests with skip markers for CI
 
 ### Technical Details
+
 - Python 3.10+ support
 - Semantic chunking with configurable sizes per engine
 - Offline-friendly dry-run mode for testing
